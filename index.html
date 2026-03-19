@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cali x DiaB Partner Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s; }
+        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; }
+        .card { transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .lang-btn-active { background-color: #2563eb; color: white; }
+
+        /* Print Styles */
+        @media print {
+            .no-print, header, .flex.border.rounded-lg, button, .tabs-nav {
+                display: none !important;
+            }
+            body { background-color: white !important; }
+            main { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
+            section { display: block !important; page-break-after: auto; margin-bottom: 2rem !important; }
+            textarea, input { 
+                border: 1px solid #eee !important; 
+                padding: 4px !important; 
+                resize: none !important;
+                overflow: visible !important;
+                height: auto !important;
+                min-height: 50px;
+                display: block;
+                width: 100%;
+                background: none !important;
+            }
+            .bg-white, .bg-blue-50, .bg-green-50, .bg-gray-50 {
+                background-color: transparent !important;
+                border: 1px solid #eee !important;
+                box-shadow: none !important;
+            }
+            .grid { display: block !important; }
+            .md\:col-span-2, .space-y-6 { margin-bottom: 1.5rem !important; }
+            h1, h2, h3, h4 { color: black !important; }
+            .rounded-xl { border-radius: 4px !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white border-b sticky top-0 z-10 no-print">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center">
+                    <span class="text-xl font-black text-red-600 tracking-tighter">CALI</span>
+                    <span class="mx-2 text-gray-300 text-xl font-light">×</span>
+                    <span class="text-xl font-bold text-blue-800">DiaB</span>
+                </div>
+                <!-- Language Switcher -->
+                <div class="flex border rounded-lg overflow-hidden bg-gray-50 no-print">
+                    <button onclick="setLanguage('vi')" id="btn-vi" class="px-3 py-1 text-xs font-bold transition-colors lang-btn-active">VI</button>
+                    <button onclick="setLanguage('en')" id="btn-en" class="px-3 py-1 text-xs font-bold transition-colors">EN</button>
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                <button onclick="window.print()" class="bg-gray-800 hover:bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span data-i18n="printBtn">In / Xuất PDF</span>
+                </button>
+                <button onclick="saveData()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    <span data-i18n="saveBtn">Lưu dữ liệu</span>
+                </button>
+                <button onclick="loadData()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span data-i18n="loadBtn">Tải lại</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Dashboard Header -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900" data-i18n="mainTitle">Quy trình Hợp tác Cali x DiaB</h2>
+            <p class="text-gray-500 mt-2" data-i18n="subTitle">Dự thảo các phương án Referral & Bundle Package cho sự hợp tác giữa Cali và DiaB.</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex space-x-8 border-b mb-8 tabs-nav">
+            <button onclick="switchTab('referral')" id="tab-referral" class="pb-4 font-semibold tab-active">Referral Campaign</button>
+            <button onclick="switchTab('bundle')" id="tab-bundle" class="pb-4 font-semibold text-gray-500 hover:text-blue-600">Bundle Package</button>
+        </div>
+
+        <!-- Referral Section -->
+        <section id="section-referral" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="font-bold text-lg mb-4 text-blue-700" data-i18n="refProcessTitle">1. Quy trình thực hiện (Dự thảo)</h3>
+                        <textarea id="ref-flow" class="w-full h-64 p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 leading-relaxed"></textarea>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="font-bold text-lg mb-4 text-blue-700" data-i18n="refPolicyTitle">2. Chính sách chiết khấu/Hoa hồng</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="refCommLabel">Mức hoa hồng (%)</label>
+                                <input type="number" id="ref-com" class="w-full p-2 border rounded" placeholder="E.g. 10">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="refBonusLabel">Thưởng nóng (VNĐ)</label>
+                                <input type="text" id="ref-bonus" class="w-full p-2 border rounded" placeholder="E.g. 200,000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                        <h4 class="font-bold text-blue-800 mb-2" data-i18n="goalTitle">Mục tiêu chiến dịch</h4>
+                        <ul class="text-sm text-blue-700 space-y-2" id="goal-list">
+                            <!-- JS populated -->
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border shadow-sm">
+                        <h4 class="font-bold text-gray-800 mb-2" data-i18n="noteLabel">Ghi chú nhanh</h4>
+                        <textarea id="ref-notes" class="w-full h-32 p-2 border-none bg-gray-50 rounded text-sm focus:ring-0" data-i18n-placeholder="notePlaceholder"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bundle Section -->
+        <section id="section-bundle" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="font-bold text-lg mb-4 text-green-700" data-i18n="bundleStructureTitle">Cấu trúc Bundle Package</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundleNameLabel">Tên gói Combo</label>
+                                <input type="text" id="bundle-name" class="w-full p-2 border rounded font-semibold" data-i18n-placeholder="bundleNamePlaceholder">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundleContentLabel">Nội dung chi tiết gói</label>
+                                <textarea id="bundle-content" class="w-full h-48 p-4 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none text-gray-700"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="font-bold text-lg mb-4 text-green-700" data-i18n="bundleValueTitle">Giá trị & Chia sẻ doanh thu</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundlePriceLabel">Giá bán dự kiến</label>
+                                <input type="text" id="bundle-price" class="w-full p-2 border rounded" placeholder="5,000,000 VNĐ">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundleSplitLabel">Tỷ lệ phân chia</label>
+                                <input type="text" id="bundle-split" class="w-full p-2 border rounded" placeholder="60/40">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-green-50 p-6 rounded-xl border border-green-100">
+                        <h4 class="font-bold text-green-800 mb-2" data-i18n="benefitTitle">Lợi ích Bundle</h4>
+                        <ul class="text-sm text-green-700 space-y-2" id="benefit-list">
+                            <!-- JS populated -->
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border shadow-sm">
+                        <h4 class="font-bold text-gray-800 mb-2" data-i18n="noteLabel">Ghi chú</h4>
+                        <textarea id="bundle-notes" class="w-full h-32 p-2 border-none bg-gray-50 rounded text-sm focus:ring-0" data-i18n-placeholder="notePlaceholder"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Success Message Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-black text-white px-6 py-3 rounded-lg shadow-2xl opacity-0 transition-opacity pointer-events-none z-50"></div>
+
+    <script>
+        // --- Multilingual Dictionary ---
+        const i18n = {
+            vi: {
+                saveBtn: "Lưu dữ liệu",
+                loadBtn: "Tải lại",
+                printBtn: "In / Xuất PDF",
+                mainTitle: "Quy trình Hợp tác Cali x DiaB",
+                subTitle: "Dự thảo các phương án Referral & Bundle Package cho sự hợp tác giữa Cali và DiaB.",
+                refProcessTitle: "1. Quy trình thực hiện (Dự thảo)",
+                refPolicyTitle: "2. Chính sách chiết khấu/Hoa hồng",
+                refCommLabel: "Mức hoa hồng (%)",
+                refBonusLabel: "Thưởng nóng (VNĐ)",
+                goalTitle: "Mục tiêu chiến dịch",
+                noteLabel: "Ghi chú",
+                notePlaceholder: "Nhập ghi chú tại đây...",
+                bundleStructureTitle: "Cấu trúc Bundle Package",
+                bundleNameLabel: "Tên gói Combo",
+                bundleNamePlaceholder: "Cali x DiaB Comprehensive Health",
+                bundleContentLabel: "Nội dung chi tiết gói",
+                bundleValueTitle: "Giá trị & Chia sẻ doanh thu",
+                bundlePriceLabel: "Giá bán dự kiến",
+                bundleSplitLabel: "Tỷ lệ phân chia (Cali - DiaB)",
+                benefitTitle: "Lợi ích Bundle",
+                toastSaved: "Dữ liệu đã được lưu thành công!",
+                toastLoaded: "Đã tải dữ liệu thành công.",
+                toastNoData: "Không tìm thấy dữ liệu cũ.",
+                goals: ["Tăng 20% lượng user mới cho DiaB từ cộng đồng Cali.", "Tạo thêm nguồn thu nhập từ hội viên Cali.", "Nâng cao giá trị sức khỏe toàn diện cho hội viên."],
+                benefits: ["Kết hợp tập luyện và theo dõi chỉ số sức khỏe.", "Hội viên Cali nhận ưu đãi đặc quyền từ DiaB.", "Tối ưu hóa hệ sinh thái chăm sóc sức khỏe."],
+                defaultRefFlow: "1. Hội viên tập luyện tại Cali.\n2. Coach giới thiệu gói chăm sóc của DiaB.\n3. Khách hàng quét mã QR định danh tại CLB.\n4. DiaB chốt hợp đồng & hỗ trợ khách hàng.\n5. Đối soát & trả hoa hồng hàng tháng cho Cali.",
+                defaultBundleContent: "- Membership tập luyện (Cali)\n- Gói theo dõi chỉ số đường huyết (DiaB)\n- Tư vấn dinh dưỡng chuyên sâu (DiaB)\n- Buổi PT kèm 1:1 định hướng sức khỏe."
+            },
+            en: {
+                saveBtn: "Save Data",
+                loadBtn: "Reload",
+                printBtn: "Print / Export PDF",
+                mainTitle: "Cali x DiaB Partnership Process",
+                subTitle: "Drafting Referral & Bundle Package schemes for Cali and DiaB collaboration.",
+                refProcessTitle: "1. Implementation Flow (Draft)",
+                refPolicyTitle: "2. Discount & Commission Policy",
+                refCommLabel: "Commission Rate (%)",
+                refBonusLabel: "Instant Bonus (VND)",
+                goalTitle: "Campaign Goals",
+                noteLabel: "Notes",
+                notePlaceholder: "Enter notes here...",
+                bundleStructureTitle: "Bundle Package Structure",
+                bundleNameLabel: "Combo Name",
+                bundleNamePlaceholder: "Cali x DiaB Comprehensive Health",
+                bundleContentLabel: "Detailed Package Content",
+                bundleValueTitle: "Value & Revenue Sharing",
+                bundlePriceLabel: "Estimated Price",
+                bundleSplitLabel: "Sharing Ratio (Cali - DiaB)",
+                benefitTitle: "Bundle Benefits",
+                toastSaved: "Data saved successfully!",
+                toastLoaded: "Data loaded successfully.",
+                toastNoData: "No previous data found.",
+                goals: ["Increase new users for DiaB by 20% from Cali community.", "Generate passive income from Cali members.", "Enhance comprehensive health value for members."],
+                benefits: ["Combine fitness training with health monitoring.", "Cali members get exclusive offers from DiaB.", "Optimized health care ecosystem."],
+                defaultRefFlow: "1. Members train at Cali gym.\n2. Coaches introduce DiaB care packages.\n3. Customers scan unique QR code at club.\n4. DiaB consults and closes deal.\n5. Monthly reconciliation and payment to Cali.",
+                defaultBundleContent: "- Fitness Membership (Cali)\n- Glucose monitoring package (DiaB)\n- Professional nutrition consultations (DiaB)\n- PT 1:1 health orientation session."
+            }
+        };
+
+        let currentLang = 'vi';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            document.getElementById('btn-vi').classList.toggle('lang-btn-active', lang === 'vi');
+            document.getElementById('btn-en').classList.toggle('lang-btn-active', lang === 'en');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(i18n[lang][key]) el.innerText = i18n[lang][key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if(i18n[lang][key]) el.placeholder = i18n[lang][key];
+            });
+
+            updateList('goal-list', i18n[lang].goals);
+            updateList('benefit-list', i18n[lang].benefits);
+
+            // Chỉ fill default nếu chưa có giá trị
+            const refFlow = document.getElementById('ref-flow');
+            if (!refFlow.value) refFlow.value = i18n[lang].defaultRefFlow;
+
+            const bundleContent = document.getElementById('bundle-content');
+            if (!bundleContent.value) bundleContent.value = i18n[lang].defaultBundleContent;
+        }
+
+        function updateList(id, items) {
+            const list = document.getElementById(id);
+            if(list) {
+                list.innerHTML = items.map(item => `<li>• ${item}</li>`).join('');
+            }
+        }
+
+        function switchTab(tab) {
+            const isRef = tab === 'referral';
+            const tabRef = document.getElementById('tab-referral');
+            const tabBun = document.getElementById('tab-bundle');
+            const secRef = document.getElementById('section-referral');
+            const secBun = document.getElementById('section-bundle');
+
+            if(tabRef) tabRef.className = isRef ? 'pb-4 font-semibold tab-active' : 'pb-4 font-semibold text-gray-500 hover:text-blue-600';
+            if(tabBun) tabBun.className = !isRef ? 'pb-4 font-semibold tab-active' : 'pb-4 font-semibold text-gray-500 hover:text-blue-600';
+            if(secRef) secRef.classList.toggle('hidden', !isRef);
+            if(secBun) secBun.classList.toggle('hidden', isRef);
+        }
+
+        const STORAGE_KEY = 'DIAB_COLLAB_DRAFT_V3';
+
+        function saveData() {
+            try {
+                const data = {
+                    lang: currentLang,
+                    referral: {
+                        flow: document.getElementById('ref-flow').value,
+                        commission: document.getElementById('ref-com').value,
+                        bonus: document.getElementById('ref-bonus').value,
+                        notes: document.getElementById('ref-notes').value
+                    },
+                    bundle: {
+                        name: document.getElementById('bundle-name').value,
+                        content: document.getElementById('bundle-content').value,
+                        price: document.getElementById('bundle-price').value,
+                        split: document.getElementById('bundle-split').value,
+                        notes: document.getElementById('bundle-notes').value
+                    }
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                showToast(i18n[currentLang].toastSaved);
+            } catch (e) {
+                console.error("Save error", e);
+            }
+        }
+
+        function loadData() {
+            const rawData = localStorage.getItem(STORAGE_KEY);
+            if (!rawData) {
+                setLanguage('vi');
+                return;
+            }
+
+            try {
+                const data = JSON.parse(rawData);
+                if (data.lang) currentLang = data.lang;
+                setLanguage(currentLang);
+
+                if (data.referral) {
+                    document.getElementById('ref-flow').value = data.referral.flow || "";
+                    document.getElementById('ref-com').value = data.referral.commission || "";
+                    document.getElementById('ref-bonus').value = data.referral.bonus || "";
+                    document.getElementById('ref-notes').value = data.referral.notes || "";
+                }
+
+                if (data.bundle) {
+                    document.getElementById('bundle-name').value = data.bundle.name || "";
+                    document.getElementById('bundle-content').value = data.bundle.content || "";
+                    document.getElementById('bundle-price').value = data.bundle.price || "";
+                    document.getElementById('bundle-split').value = data.bundle.split || "";
+                    document.getElementById('bundle-notes').value = data.bundle.notes || "";
+                }
+
+                showToast(i18n[currentLang].toastLoaded);
+            } catch (e) {
+                console.error("Load error", e);
+                setLanguage('vi');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if(toast) {
+                toast.innerText = message;
+                toast.style.opacity = '1';
+                setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+            }
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
