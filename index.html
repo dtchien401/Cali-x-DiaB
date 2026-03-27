@@ -1,370 +1,1196 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cali x DiaB Partner Hub</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s; }
-        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; }
-        .card { transition: all 0.3s ease; }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
-        .lang-btn-active { background-color: #2563eb; color: white; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cali x DiaB Partner Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
-        /* Print Styles */
-        @media print {
-            .no-print, header, .flex.border.rounded-lg, button, .tabs-nav {
-                display: none !important;
-            }
-            body { background-color: white !important; }
-            main { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
-            section { display: block !important; page-break-after: auto; margin-bottom: 2rem !important; }
-            textarea, input { 
-                border: 1px solid #eee !important; 
-                padding: 4px !important; 
-                resize: none !important;
-                overflow: visible !important;
-                height: auto !important;
-                min-height: 50px;
-                display: block;
-                width: 100%;
-                background: none !important;
-            }
-            .bg-white, .bg-blue-50, .bg-green-50, .bg-gray-50 {
-                background-color: transparent !important;
-                border: 1px solid #eee !important;
-                box-shadow: none !important;
-            }
-            .grid { display: block !important; }
-            .md\:col-span-2, .space-y-6 { margin-bottom: 1.5rem !important; }
-            h1, h2, h3, h4 { color: black !important; }
-            .rounded-xl { border-radius: 4px !important; }
-        }
-    </style>
+    :root{
+      --cali-red:#dc2626;
+      --cali-red-dark:#991b1b;
+      --diab-blue:#1d4ed8;
+      --soft-bg:#f8fafc;
+      --soft-border:#e5e7eb;
+      --text:#111827;
+      --muted:#6b7280;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(220,38,38,0.06), transparent 22%),
+        radial-gradient(circle at top right, rgba(29,78,216,0.05), transparent 24%),
+        #f8fafc;
+      color: var(--text);
+    }
+
+    .tab-active {
+      color: var(--cali-red);
+      border-bottom: 2px solid var(--cali-red);
+    }
+
+    .lang-btn-active {
+      background: var(--cali-red);
+      color: white;
+    }
+
+    .card {
+      transition: all 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(17,24,39,0.08);
+    }
+
+    .section-title {
+      background: linear-gradient(90deg, rgba(220,38,38,0.08), rgba(255,255,255,0));
+      border-left: 4px solid var(--cali-red);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-not-started { background: #f3f4f6; color: #374151; border-color: #e5e7eb; }
+    .status-in-progress { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .status-pilot { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .status-launched { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .status-delayed { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .status-done { background: #ecfccb; color: #3f6212; border-color: #d9f99d; }
+
+    .metric-card {
+      background: linear-gradient(135deg, #ffffff, #fafafa);
+      border: 1px solid var(--soft-border);
+    }
+
+    .flow-step {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .flow-step::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--cali-red);
+    }
+
+    .flow-step::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 20px;
+      width: 2px;
+      height: calc(100% - 8px);
+      background: #fecaca;
+    }
+
+    .flow-step:last-child::after {
+      display: none;
+    }
+
+    textarea, input, select {
+      transition: all 0.2s ease;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: #f87171;
+      box-shadow: 0 0 0 3px rgba(248,113,113,0.16);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .progress-table {
+      min-width: 1180px;
+    }
+
+    @media print {
+      .no-print, header, .tabs-nav, button {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+      main {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      section {
+        display: block !important;
+        page-break-after: auto;
+        margin-bottom: 24px !important;
+      }
+      .hidden {
+        display: block !important;
+      }
+      .bg-white, .metric-card, .bg-red-50, .bg-blue-50, .bg-green-50, .bg-gray-50, .bg-amber-50 {
+        background: white !important;
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+      }
+      textarea, input, select {
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        background: white !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="min-h-screen">
 
-    <!-- Header -->
-    <header class="bg-white border-b sticky top-0 z-10 no-print">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-                <div class="flex items-center">
-                    <span class="text-xl font-black text-red-600 tracking-tighter">CALI</span>
-                    <span class="mx-2 text-gray-300 text-xl font-light">×</span>
-                    <span class="text-xl font-bold text-blue-800">DiaB</span>
-                </div>
-                <!-- Language Switcher -->
-                <div class="flex border rounded-lg overflow-hidden bg-gray-50 no-print">
-                    <button onclick="setLanguage('vi')" id="btn-vi" class="px-3 py-1 text-xs font-bold transition-colors lang-btn-active">VI</button>
-                    <button onclick="setLanguage('en')" id="btn-en" class="px-3 py-1 text-xs font-bold transition-colors">EN</button>
-                </div>
-            </div>
-            <div class="flex space-x-2">
-                <button onclick="window.print()" class="bg-gray-800 hover:bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span data-i18n="printBtn">In / Xuất PDF</span>
-                </button>
-                <button onclick="saveData()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                    <span data-i18n="saveBtn">Lưu dữ liệu</span>
-                </button>
-                <button onclick="loadData()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    <span data-i18n="loadBtn">Tải lại</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-6xl mx-auto px-4 py-8">
-        <!-- Dashboard Header -->
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold text-gray-900" data-i18n="mainTitle">Quy trình Hợp tác Cali x DiaB</h2>
-            <p class="text-gray-500 mt-2" data-i18n="subTitle">Dự thảo các phương án Referral & Bundle Package cho sự hợp tác giữa Cali và DiaB.</p>
+  <!-- Header -->
+  <header class="bg-white/90 backdrop-blur border-b sticky top-0 z-20 no-print">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center">
+          <span class="text-2xl font-black text-red-600 tracking-tight">CALI</span>
+          <span class="mx-2 text-gray-300 text-xl">×</span>
+          <span class="text-2xl font-extrabold text-blue-800">DiaB</span>
         </div>
 
-        <!-- Navigation Tabs -->
-        <div class="flex space-x-8 border-b mb-8 tabs-nav">
-            <button onclick="switchTab('referral')" id="tab-referral" class="pb-4 font-semibold tab-active">Referral Campaign</button>
-            <button onclick="switchTab('bundle')" id="tab-bundle" class="pb-4 font-semibold text-gray-500 hover:text-blue-600">Bundle Package</button>
+        <div class="flex border rounded-lg overflow-hidden bg-gray-50">
+          <button onclick="setLanguage('vi')" id="btn-vi" class="px-3 py-1 text-xs font-bold lang-btn-active">VI</button>
+          <button onclick="setLanguage('en')" id="btn-en" class="px-3 py-1 text-xs font-bold">EN</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold">
+          <span data-i18n="printBtn">In / Xuất PDF</span>
+        </button>
+        <button onclick="saveData()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+          <span data-i18n="saveBtn">Lưu dữ liệu</span>
+        </button>
+        <button onclick="loadData()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold">
+          <span data-i18n="loadBtn">Tải lại</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Top -->
+    <div class="mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-100 text-xs font-bold uppercase tracking-wide mb-3">
+        <span data-i18n="topTag">Partnership Progress Hub</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight" data-i18n="mainTitle">Cali x DiaB – Partnership Flow & Execution Tracker</h1>
+      <p class="text-gray-500 mt-2 max-w-4xl" data-i18n="subTitle">
+        Theo dõi 3 hạng mục hợp tác chính gồm Bundle Package, Referral Online/Offline và Corporate Package, đồng thời cập nhật tiến độ thực thi theo owner, timeline và KPI.
+      </p>
+    </div>
+
+    <!-- KPI Summary -->
+    <section class="mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="metric-card rounded-2xl p-5 shadow-sm">
+          <div class="text-sm text-gray-500 font-medium" data-i18n="metric1Label">Total initiatives</div>
+          <div class="text-3xl font-black mt-2" id="metric-total">12</div>
+        </div>
+        <div class="metric-card rounded-2xl p-5 shadow-sm">
+          <div class="text-sm text-gray-500 font-medium" data-i18n="metric2Label">In progress / Pilot</div>
+          <div class="text-3xl font-black mt-2 text-amber-600" id="metric-progress">5</div>
+        </div>
+        <div class="metric-card rounded-2xl p-5 shadow-sm">
+          <div class="text-sm text-gray-500 font-medium" data-i18n="metric3Label">Launched / Done</div>
+          <div class="text-3xl font-black mt-2 text-green-700" id="metric-done">3</div>
+        </div>
+        <div class="metric-card rounded-2xl p-5 shadow-sm">
+          <div class="text-sm text-gray-500 font-medium" data-i18n="metric4Label">Delayed items</div>
+          <div class="text-3xl font-black mt-2 text-red-600" id="metric-delay">1</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-6 border-b mb-8 tabs-nav no-print">
+      <button onclick="switchTab('overview')" id="tab-overview" class="pb-4 font-semibold tab-active" data-i18n="tabOverview">Overview</button>
+      <button onclick="switchTab('bundle')" id="tab-bundle" class="pb-4 font-semibold text-gray-500 hover:text-red-600" data-i18n="tabBundle">Bundle Package</button>
+      <button onclick="switchTab('referral')" id="tab-referral" class="pb-4 font-semibold text-gray-500 hover:text-red-600" data-i18n="tabReferral">Referral Online / Offline</button>
+      <button onclick="switchTab('corporate')" id="tab-corporate" class="pb-4 font-semibold text-gray-500 hover:text-red-600" data-i18n="tabCorporate">Corporate Package</button>
+      <button onclick="switchTab('execution')" id="tab-execution" class="pb-4 font-semibold text-gray-500 hover:text-red-600" data-i18n="tabExecution">Execution Tracker</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-6 card">
+          <div class="section-title px-4 py-3 rounded-xl mb-5">
+            <h2 class="text-lg font-bold" data-i18n="overviewFlowTitle">Strategic flow overview</h2>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="border rounded-2xl p-5 bg-red-50 border-red-100">
+              <div class="text-xs font-bold uppercase tracking-wide text-red-700 mb-2" data-i18n="bundleCardTitle">Bundle</div>
+              <div class="space-y-3 text-sm text-gray-700">
+                <div class="flow-step" data-i18n="bundleStep1">Design package structure</div>
+                <div class="flow-step" data-i18n="bundleStep2">Finalize pricing & revenue split</div>
+                <div class="flow-step" data-i18n="bundleStep3">Train internal sales/PT teams</div>
+                <div class="flow-step" data-i18n="bundleStep4">Pilot at selected clubs</div>
+                <div class="flow-step" data-i18n="bundleStep5">Launch & optimize conversion</div>
+              </div>
+            </div>
+
+            <div class="border rounded-2xl p-5 bg-blue-50 border-blue-100">
+              <div class="text-xs font-bold uppercase tracking-wide text-blue-700 mb-2" data-i18n="referralCardTitle">Referral</div>
+              <div class="space-y-3 text-sm text-gray-700">
+                <div class="flow-step" data-i18n="refStep1">Club / app lead generation</div>
+                <div class="flow-step" data-i18n="refStep2">Track source attribution</div>
+                <div class="flow-step" data-i18n="refStep3">DiaB consultation & close</div>
+                <div class="flow-step" data-i18n="refStep4">Reconciliation & payout</div>
+                <div class="flow-step" data-i18n="refStep5">Review conversion by channel</div>
+              </div>
+            </div>
+
+            <div class="border rounded-2xl p-5 bg-green-50 border-green-100">
+              <div class="text-xs font-bold uppercase tracking-wide text-green-700 mb-2" data-i18n="corpCardTitle">Corporate</div>
+              <div class="space-y-3 text-sm text-gray-700">
+                <div class="flow-step" data-i18n="corpStep1">Identify target companies</div>
+                <div class="flow-step" data-i18n="corpStep2">Pitch partnership concept</div>
+                <div class="flow-step" data-i18n="corpStep3">Customize package & commercial terms</div>
+                <div class="flow-step" data-i18n="corpStep4">Sign agreement</div>
+                <div class="flow-step" data-i18n="corpStep5">Rollout & account management</div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Referral Section -->
-        <section id="section-referral" class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="md:col-span-2 space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border">
-                        <h3 class="font-bold text-lg mb-4 text-blue-700" data-i18n="refProcessTitle">1. Quy trình thực hiện (Dự thảo)</h3>
-                        <textarea id="ref-flow" class="w-full h-64 p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 leading-relaxed"></textarea>
-                    </div>
-                    
-                    <div class="bg-white p-6 rounded-xl shadow-sm border">
-                        <h3 class="font-bold text-lg mb-4 text-blue-700" data-i18n="refPolicyTitle">2. Chính sách chiết khấu/Hoa hồng</h3>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="refCommLabel">Mức hoa hồng (%)</label>
-                                <input type="number" id="ref-com" class="w-full p-2 border rounded" placeholder="E.g. 10">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="refBonusLabel">Thưởng nóng (VNĐ)</label>
-                                <input type="text" id="ref-bonus" class="w-full p-2 border rounded" placeholder="E.g. 200,000">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="space-y-6">
-                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
-                        <h4 class="font-bold text-blue-800 mb-2" data-i18n="goalTitle">Mục tiêu chiến dịch</h4>
-                        <ul class="text-sm text-blue-700 space-y-2" id="goal-list">
-                            <!-- JS populated -->
-                        </ul>
-                    </div>
-                    <div class="bg-white p-6 rounded-xl border shadow-sm">
-                        <h4 class="font-bold text-gray-800 mb-2" data-i18n="noteLabel">Ghi chú nhanh</h4>
-                        <textarea id="ref-notes" class="w-full h-32 p-2 border-none bg-gray-50 rounded text-sm focus:ring-0" data-i18n-placeholder="notePlaceholder"></textarea>
-                    </div>
-                </div>
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-4" data-i18n="statusLegendTitle">Status legend</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="status-badge status-not-started" data-i18n="statusNotStarted">Not started</span>
+              <span class="status-badge status-in-progress" data-i18n="statusInProgress">In progress</span>
+              <span class="status-badge status-pilot" data-i18n="statusPilot">Pilot</span>
+              <span class="status-badge status-launched" data-i18n="statusLaunched">Launched</span>
+              <span class="status-badge status-delayed" data-i18n="statusDelayed">Delayed</span>
+              <span class="status-badge status-done" data-i18n="statusDone">Done</span>
             </div>
-        </section>
+          </div>
 
-        <!-- Bundle Section -->
-        <section id="section-bundle" class="hidden space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="md:col-span-2 space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border">
-                        <h3 class="font-bold text-lg mb-4 text-green-700" data-i18n="bundleStructureTitle">Cấu trúc Bundle Package</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundleNameLabel">Tên gói Combo</label>
-                                <input type="text" id="bundle-name" class="w-full p-2 border rounded font-semibold" data-i18n-placeholder="bundleNamePlaceholder">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundleContentLabel">Nội dung chi tiết gói</label>
-                                <textarea id="bundle-content" class="w-full h-48 p-4 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none text-gray-700"></textarea>
-                            </div>
-                        </div>
-                    </div>
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-3" data-i18n="overviewNoteTitle">Management notes</h3>
+            <textarea id="overview-notes" class="w-full h-44 p-4 border rounded-xl bg-gray-50 text-sm" data-i18n-placeholder="overviewNotePlaceholder"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
 
-                    <div class="bg-white p-6 rounded-xl shadow-sm border">
-                        <h3 class="font-bold text-lg mb-4 text-green-700" data-i18n="bundleValueTitle">Giá trị & Chia sẻ doanh thu</h3>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundlePriceLabel">Giá bán dự kiến</label>
-                                <input type="text" id="bundle-price" class="w-full p-2 border rounded" placeholder="5,000,000 VNĐ">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1" data-i18n="bundleSplitLabel">Tỷ lệ phân chia</label>
-                                <input type="text" id="bundle-split" class="w-full p-2 border rounded" placeholder="60/40">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="space-y-6">
-                    <div class="bg-green-50 p-6 rounded-xl border border-green-100">
-                        <h4 class="font-bold text-green-800 mb-2" data-i18n="benefitTitle">Lợi ích Bundle</h4>
-                        <ul class="text-sm text-green-700 space-y-2" id="benefit-list">
-                            <!-- JS populated -->
-                        </ul>
-                    </div>
-                    <div class="bg-white p-6 rounded-xl border shadow-sm">
-                        <h4 class="font-bold text-gray-800 mb-2" data-i18n="noteLabel">Ghi chú</h4>
-                        <textarea id="bundle-notes" class="w-full h-32 p-2 border-none bg-gray-50 rounded text-sm focus:ring-0" data-i18n-placeholder="notePlaceholder"></textarea>
-                    </div>
-                </div>
+    <!-- BUNDLE -->
+    <section id="section-bundle" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <div class="section-title px-4 py-3 rounded-xl mb-5">
+              <h2 class="text-lg font-bold text-red-700" data-i18n="bundleSectionTitle">Bundle Package Flow</h2>
             </div>
-        </section>
-    </main>
 
-    <!-- Success Message Toast -->
-    <div id="toast" class="fixed bottom-8 right-8 bg-black text-white px-6 py-3 rounded-lg shadow-2xl opacity-0 transition-opacity pointer-events-none z-50"></div>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="bundleNameLabel">Bundle name</label>
+                <input id="bundle-name" class="w-full p-3 border rounded-xl" data-i18n-placeholder="bundleNamePlaceholder" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="bundleOwnerLabel">Owner</label>
+                <input id="bundle-owner" class="w-full p-3 border rounded-xl" data-i18n-placeholder="bundleOwnerPlaceholder" />
+              </div>
+            </div>
 
-    <script>
-        // --- Multilingual Dictionary ---
-        const i18n = {
-            vi: {
-                saveBtn: "Lưu dữ liệu",
-                loadBtn: "Tải lại",
-                printBtn: "In / Xuất PDF",
-                mainTitle: "Quy trình Hợp tác Cali x DiaB",
-                subTitle: "Dự thảo các phương án Referral & Bundle Package cho sự hợp tác giữa Cali và DiaB.",
-                refProcessTitle: "1. Quy trình thực hiện (Dự thảo)",
-                refPolicyTitle: "2. Chính sách chiết khấu/Hoa hồng",
-                refCommLabel: "Mức hoa hồng (%)",
-                refBonusLabel: "Thưởng nóng (VNĐ)",
-                goalTitle: "Mục tiêu chiến dịch",
-                noteLabel: "Ghi chú",
-                notePlaceholder: "Nhập ghi chú tại đây...",
-                bundleStructureTitle: "Cấu trúc Bundle Package",
-                bundleNameLabel: "Tên gói Combo",
-                bundleNamePlaceholder: "Cali x DiaB Comprehensive Health",
-                bundleContentLabel: "Nội dung chi tiết gói",
-                bundleValueTitle: "Giá trị & Chia sẻ doanh thu",
-                bundlePriceLabel: "Giá bán dự kiến",
-                bundleSplitLabel: "Tỷ lệ phân chia (Cali - DiaB)",
-                benefitTitle: "Lợi ích Bundle",
-                toastSaved: "Dữ liệu đã được lưu thành công!",
-                toastLoaded: "Đã tải dữ liệu thành công.",
-                toastNoData: "Không tìm thấy dữ liệu cũ.",
-                goals: ["Tăng 20% lượng user mới cho DiaB từ cộng đồng Cali.", "Tạo thêm nguồn thu nhập từ hội viên Cali.", "Nâng cao giá trị sức khỏe toàn diện cho hội viên."],
-                benefits: ["Kết hợp tập luyện và theo dõi chỉ số sức khỏe.", "Hội viên Cali nhận ưu đãi đặc quyền từ DiaB.", "Tối ưu hóa hệ sinh thái chăm sóc sức khỏe."],
-                defaultRefFlow: "1. Hội viên tập luyện tại Cali.\n2. Coach giới thiệu gói chăm sóc của DiaB.\n3. Khách hàng quét mã QR định danh tại CLB.\n4. DiaB chốt hợp đồng & hỗ trợ khách hàng.\n5. Đối soát & trả hoa hồng hàng tháng cho Cali.",
-                defaultBundleContent: "- Membership tập luyện (Cali)\n- Gói theo dõi chỉ số đường huyết (DiaB)\n- Tư vấn dinh dưỡng chuyên sâu (DiaB)\n- Buổi PT kèm 1:1 định hướng sức khỏe."
-            },
-            en: {
-                saveBtn: "Save Data",
-                loadBtn: "Reload",
-                printBtn: "Print / Export PDF",
-                mainTitle: "Cali x DiaB Partnership Process",
-                subTitle: "Drafting Referral & Bundle Package schemes for Cali and DiaB collaboration.",
-                refProcessTitle: "1. Implementation Flow (Draft)",
-                refPolicyTitle: "2. Discount & Commission Policy",
-                refCommLabel: "Commission Rate (%)",
-                refBonusLabel: "Instant Bonus (VND)",
-                goalTitle: "Campaign Goals",
-                noteLabel: "Notes",
-                notePlaceholder: "Enter notes here...",
-                bundleStructureTitle: "Bundle Package Structure",
-                bundleNameLabel: "Combo Name",
-                bundleNamePlaceholder: "Cali x DiaB Comprehensive Health",
-                bundleContentLabel: "Detailed Package Content",
-                bundleValueTitle: "Value & Revenue Sharing",
-                bundlePriceLabel: "Estimated Price",
-                bundleSplitLabel: "Sharing Ratio (Cali - DiaB)",
-                benefitTitle: "Bundle Benefits",
-                toastSaved: "Data saved successfully!",
-                toastLoaded: "Data loaded successfully.",
-                toastNoData: "No previous data found.",
-                goals: ["Increase new users for DiaB by 20% from Cali community.", "Generate passive income from Cali members.", "Enhance comprehensive health value for members."],
-                benefits: ["Combine fitness training with health monitoring.", "Cali members get exclusive offers from DiaB.", "Optimized health care ecosystem."],
-                defaultRefFlow: "1. Members train at Cali gym.\n2. Coaches introduce DiaB care packages.\n3. Customers scan unique QR code at club.\n4. DiaB consults and closes deal.\n5. Monthly reconciliation and payment to Cali.",
-                defaultBundleContent: "- Fitness Membership (Cali)\n- Glucose monitoring package (DiaB)\n- Professional nutrition consultations (DiaB)\n- PT 1:1 health orientation session."
-            }
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="bundlePriceLabel">Estimated selling price</label>
+                <input id="bundle-price" class="w-full p-3 border rounded-xl" data-i18n-placeholder="bundlePricePlaceholder" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="bundleSplitLabel">Revenue split</label>
+                <input id="bundle-split" class="w-full p-3 border rounded-xl" data-i18n-placeholder="bundleSplitPlaceholder" />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="bundleFlowLabel">Flow / workstream</label>
+              <textarea id="bundle-flow" class="w-full h-44 p-4 border rounded-xl bg-gray-50"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="bundleContentLabel">Package content</label>
+              <textarea id="bundle-content" class="w-full h-44 p-4 border rounded-xl bg-gray-50"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-4 text-gray-900" data-i18n="bundleNextActionTitle">Next actions</h3>
+            <textarea id="bundle-next-action" class="w-full h-36 p-4 border rounded-xl bg-gray-50" data-i18n-placeholder="bundleNextActionPlaceholder"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-red-50 rounded-2xl border border-red-100 p-6 card">
+            <h3 class="font-bold text-red-700 mb-3" data-i18n="bundleKpiTitle">Suggested KPIs</h3>
+            <ul id="bundle-kpi-list" class="space-y-2 text-sm text-red-700"></ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-3" data-i18n="bundleNoteTitle">Notes</h3>
+            <textarea id="bundle-notes" class="w-full h-40 p-4 border rounded-xl bg-gray-50" data-i18n-placeholder="notePlaceholder"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFERRAL -->
+    <section id="section-referral" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <div class="section-title px-4 py-3 rounded-xl mb-5">
+              <h2 class="text-lg font-bold text-blue-700" data-i18n="referralSectionTitle">Referral Online / Offline Flow</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="refOfflineLabel">Offline flow</label>
+                <textarea id="ref-offline-flow" class="w-full h-44 p-4 border rounded-xl bg-gray-50"></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="refOnlineLabel">Online flow</label>
+                <textarea id="ref-online-flow" class="w-full h-44 p-4 border rounded-xl bg-gray-50"></textarea>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="refCommissionLabel">Commission rate (%)</label>
+                <input id="ref-commission" type="number" class="w-full p-3 border rounded-xl" placeholder="10" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="refBonusLabel">Instant bonus</label>
+                <input id="ref-bonus" class="w-full p-3 border rounded-xl" placeholder="200,000" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="refOwnerLabel">Owner</label>
+                <input id="ref-owner" class="w-full p-3 border rounded-xl" data-i18n-placeholder="refOwnerPlaceholder" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-4" data-i18n="refAttributionTitle">Attribution / tracking logic</h3>
+            <textarea id="ref-attribution" class="w-full h-36 p-4 border rounded-xl bg-gray-50"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-blue-50 rounded-2xl border border-blue-100 p-6 card">
+            <h3 class="font-bold text-blue-700 mb-3" data-i18n="refGoalTitle">Key goals</h3>
+            <ul id="ref-goal-list" class="space-y-2 text-sm text-blue-700"></ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-3" data-i18n="refNoteTitle">Notes</h3>
+            <textarea id="ref-notes" class="w-full h-40 p-4 border rounded-xl bg-gray-50" data-i18n-placeholder="notePlaceholder"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORPORATE -->
+    <section id="section-corporate" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <div class="section-title px-4 py-3 rounded-xl mb-5">
+              <h2 class="text-lg font-bold text-green-700" data-i18n="corpSectionTitle">Corporate Package Flow</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="corpTargetLabel">Target corporate accounts</label>
+                <textarea id="corp-target" class="w-full h-36 p-4 border rounded-xl bg-gray-50"></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="corpFlowLabel">Corporate flow</label>
+                <textarea id="corp-flow" class="w-full h-36 p-4 border rounded-xl bg-gray-50"></textarea>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="corpPriceLabel">Commercial structure</label>
+                <input id="corp-price" class="w-full p-3 border rounded-xl" data-i18n-placeholder="corpPricePlaceholder" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="corpOwnerLabel">Owner</label>
+                <input id="corp-owner" class="w-full p-3 border rounded-xl" data-i18n-placeholder="corpOwnerPlaceholder" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="corpKpiLabel">Main KPI</label>
+                <input id="corp-kpi" class="w-full p-3 border rounded-xl" data-i18n-placeholder="corpKpiPlaceholder" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1" data-i18n="corpPackageLabel">Package description</label>
+              <textarea id="corp-package" class="w-full h-40 p-4 border rounded-xl bg-gray-50"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-4" data-i18n="corpNextActionTitle">Next actions</h3>
+            <textarea id="corp-next-action" class="w-full h-36 p-4 border rounded-xl bg-gray-50" data-i18n-placeholder="corpNextActionPlaceholder"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-green-50 rounded-2xl border border-green-100 p-6 card">
+            <h3 class="font-bold text-green-700 mb-3" data-i18n="corpBenefitTitle">Strategic value</h3>
+            <ul id="corp-benefit-list" class="space-y-2 text-sm text-green-700"></ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+            <h3 class="font-bold text-lg mb-3" data-i18n="corpNoteTitle">Notes</h3>
+            <textarea id="corp-notes" class="w-full h-40 p-4 border rounded-xl bg-gray-50" data-i18n-placeholder="notePlaceholder"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXECUTION -->
+    <section id="section-execution" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+        <div class="section-title px-4 py-3 rounded-xl mb-5">
+          <h2 class="text-lg font-bold text-gray-900" data-i18n="executionTitle">Execution Tracker</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table class="w-full border-collapse progress-table">
+            <thead>
+              <tr class="bg-gray-50 text-left text-sm text-gray-600">
+                <th class="p-3 border" data-i18n="colInitiative">Initiative</th>
+                <th class="p-3 border" data-i18n="colCategory">Category</th>
+                <th class="p-3 border" data-i18n="colStage">Flow stage</th>
+                <th class="p-3 border" data-i18n="colOwner">Owner</th>
+                <th class="p-3 border" data-i18n="colStatus">Status</th>
+                <th class="p-3 border" data-i18n="colTimeline">Timeline</th>
+                <th class="p-3 border" data-i18n="colKpi">KPI / output</th>
+                <th class="p-3 border" data-i18n="colNote">Note</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-body">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border shadow-sm p-6 card">
+        <h3 class="font-bold text-lg mb-4" data-i18n="trackerGuidelineTitle">Tracker guideline</h3>
+        <textarea id="tracker-guideline" class="w-full h-32 p-4 border rounded-xl bg-gray-50"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-8 right-8 bg-black text-white px-6 py-3 rounded-xl shadow-2xl opacity-0 transition-opacity pointer-events-none z-50"></div>
+
+  <script>
+    const i18n = {
+      vi: {
+        printBtn: "In / Xuất PDF",
+        saveBtn: "Lưu dữ liệu",
+        loadBtn: "Tải lại",
+        topTag: "Partnership Progress Hub",
+        mainTitle: "Cali x DiaB – Partnership Flow & Execution Tracker",
+        subTitle: "Theo dõi 3 hạng mục hợp tác chính gồm Bundle Package, Referral Online/Offline và Corporate Package, đồng thời cập nhật tiến độ thực thi theo owner, timeline và KPI.",
+
+        metric1Label: "Tổng hạng mục",
+        metric2Label: "Đang chạy / Pilot",
+        metric3Label: "Launched / Done",
+        metric4Label: "Hạng mục delay",
+
+        tabOverview: "Tổng quan",
+        tabBundle: "Bundle Package",
+        tabReferral: "Referral Online / Offline",
+        tabCorporate: "Corporate Package",
+        tabExecution: "Execution Tracker",
+
+        overviewFlowTitle: "Tổng thể flow chiến lược",
+        statusLegendTitle: "Ý nghĩa trạng thái",
+        overviewNoteTitle: "Ghi chú điều hành",
+        overviewNotePlaceholder: "Ghi chú tổng quan, các quyết định chính, các blocker và định hướng xử lý...",
+
+        bundleCardTitle: "Bundle",
+        referralCardTitle: "Referral",
+        corpCardTitle: "Corporate",
+
+        bundleStep1: "Thiết kế cấu trúc gói",
+        bundleStep2: "Chốt giá và revenue split",
+        bundleStep3: "Train đội sales / PT nội bộ",
+        bundleStep4: "Pilot tại một số club",
+        bundleStep5: "Launch và tối ưu conversion",
+
+        refStep1: "Tạo lead từ club / app",
+        refStep2: "Tracking nguồn lead",
+        refStep3: "DiaB tư vấn và chốt",
+        refStep4: "Đối soát và payout",
+        refStep5: "Review conversion theo channel",
+
+        corpStep1: "Xác định doanh nghiệp mục tiêu",
+        corpStep2: "Pitch concept hợp tác",
+        corpStep3: "Customize package và commercial terms",
+        corpStep4: "Ký kết hợp đồng",
+        corpStep5: "Triển khai và account management",
+
+        statusNotStarted: "Chưa bắt đầu",
+        statusInProgress: "Đang triển khai",
+        statusPilot: "Pilot",
+        statusLaunched: "Launched",
+        statusDelayed: "Delay",
+        statusDone: "Hoàn tất",
+
+        bundleSectionTitle: "Bundle Package Flow",
+        bundleNameLabel: "Tên bundle",
+        bundleNamePlaceholder: "Ví dụ: Cali x DiaB Metabolic Reset",
+        bundleOwnerLabel: "Owner",
+        bundleOwnerPlaceholder: "Ví dụ: Commercial / Marketing / Dean",
+        bundlePriceLabel: "Giá bán dự kiến",
+        bundlePricePlaceholder: "Ví dụ: 5,990,000 VND",
+        bundleSplitLabel: "Tỷ lệ chia doanh thu",
+        bundleSplitPlaceholder: "Ví dụ: 60/40",
+        bundleFlowLabel: "Flow / workstream",
+        bundleContentLabel: "Nội dung gói",
+        bundleNextActionTitle: "Next actions",
+        bundleNextActionPlaceholder: "Liệt kê việc cần làm tiếp theo để chốt bundle...",
+        bundleKpiTitle: "KPI gợi ý",
+        bundleNoteTitle: "Ghi chú",
+
+        referralSectionTitle: "Referral Online / Offline Flow",
+        refOfflineLabel: "Offline flow",
+        refOnlineLabel: "Online flow",
+        refCommissionLabel: "Hoa hồng (%)",
+        refBonusLabel: "Thưởng nóng",
+        refOwnerLabel: "Owner",
+        refOwnerPlaceholder: "Ví dụ: Marketing / Club Ops / DiaB team",
+        refAttributionTitle: "Logic tracking / attribution",
+        refGoalTitle: "Mục tiêu chính",
+        refNoteTitle: "Ghi chú",
+
+        corpSectionTitle: "Corporate Package Flow",
+        corpTargetLabel: "Target corporate accounts",
+        corpFlowLabel: "Corporate flow",
+        corpPriceLabel: "Commercial structure",
+        corpPricePlaceholder: "Ví dụ: bulk deal / employee subsidy / co-pay",
+        corpOwnerLabel: "Owner",
+        corpOwnerPlaceholder: "Ví dụ: B2B Sales / Dean / Trinh",
+        corpKpiLabel: "KPI chính",
+        corpKpiPlaceholder: "Ví dụ: 3 deals signed / quarter",
+        corpPackageLabel: "Mô tả gói",
+        corpNextActionTitle: "Next actions",
+        corpNextActionPlaceholder: "Liệt kê việc tiếp theo để đẩy corporate package...",
+        corpBenefitTitle: "Giá trị chiến lược",
+        corpNoteTitle: "Ghi chú",
+
+        executionTitle: "Execution Tracker",
+        colInitiative: "Hạng mục",
+        colCategory: "Nhóm",
+        colStage: "Flow stage",
+        colOwner: "Owner",
+        colStatus: "Status",
+        colTimeline: "Timeline",
+        colKpi: "KPI / output",
+        colNote: "Ghi chú",
+        trackerGuidelineTitle: "Nguyên tắc cập nhật tracker",
+
+        notePlaceholder: "Nhập ghi chú tại đây...",
+
+        bundleKpis: [
+          "Số bundle được chốt final",
+          "Tỷ lệ conversion từ tư vấn sang mua",
+          "ARPU / revenue per buyer",
+          "Tỷ lệ attach thêm PT / service"
+        ],
+        refGoals: [
+          "Tạo lead mới cho DiaB từ cộng đồng Cali",
+          "Xây cơ chế attribution rõ giữa online và offline",
+          "Tăng conversion bằng club staff + digital push",
+          "Có payout rule rõ ràng, dễ đối soát"
+        ],
+        corpBenefits: [
+          "Mở doanh thu B2B thay vì chỉ B2C",
+          "Tăng giá trị partnership quy mô lớn",
+          "Dễ scale nếu có case study tốt",
+          "Có thể bundle health + fitness thành employer benefit"
+        ],
+
+        defaultBundleFlow: "1. Define target customer\n2. Build package structure\n3. Finalize pricing & revenue split\n4. Internal training\n5. Pilot at selected clubs\n6. Launch & review",
+        defaultBundleContent: "- Cali membership / access\n- DiaB monitoring or consultation service\n- Optional PT / nutrition / wellness orientation\n- Exclusive partner privileges",
+        defaultRefOffline: "1. Staff introduce at club\n2. Customer scans QR / fills lead form\n3. Lead sent to DiaB team\n4. Consultation & close\n5. Monthly reconciliation & payout",
+        defaultRefOnline: "1. Push via app / CRM / social / landing page\n2. Customer clicks and leaves lead\n3. Source attribution captured\n4. DiaB consults & closes\n5. Review conversion by campaign",
+        defaultRefAttribution: "Use separate QR / UTM / source code for each channel: club, app, CRM, social, landing page, partner event.",
+        defaultCorpTarget: "- Insurance companies\n- Banks / premium payroll companies\n- Employers with wellness agenda\n- Strategic partners with affluent customer base",
+        defaultCorpFlow: "1. Identify accounts\n2. Pitch concept\n3. Customize package\n4. Agree commercials\n5. Sign\n6. Rollout & account management",
+        defaultCorpPackage: "- Corporate fitness access\n- DiaB screening / monitoring / consultation\n- Preferred price for employees\n- Reporting or engagement dashboard if needed",
+        defaultTrackerGuideline: "Mỗi hạng mục cần có owner rõ ràng, stage cụ thể, timeline chốt, KPI đo được, và update status định kỳ hàng tuần.",
+
+        defaultTrackerRows: [
+          { initiative: "Bundle Package v1", category: "Bundle", stage: "Pricing finalization", owner: "Commercial", status: "In progress", timeline: "Apr W1", kpi: "Price approved", note: "" },
+          { initiative: "Bundle pilot at 2 clubs", category: "Bundle", stage: "Pilot setup", owner: "Ops + Club", status: "Not started", timeline: "Apr W2", kpi: "2 clubs ready", note: "" },
+          { initiative: "Referral offline QR flow", category: "Referral", stage: "Flow design", owner: "Marketing", status: "Pilot", timeline: "Apr W1", kpi: "QR live in 3 clubs", note: "" },
+          { initiative: "Referral online landing page", category: "Referral", stage: "Build landing page", owner: "Digital", status: "In progress", timeline: "Apr W1", kpi: "Landing page ready", note: "" },
+          { initiative: "Corporate package SCB", category: "Corporate", stage: "Pitch", owner: "B2B Sales", status: "In progress", timeline: "Apr W2", kpi: "1 pitch done", note: "" },
+          { initiative: "Corporate package insurance partner", category: "Corporate", stage: "Target list", owner: "Dean", status: "Not started", timeline: "Apr W2", kpi: "5 accounts shortlisted", note: "" }
+        ]
+      },
+
+      en: {
+        printBtn: "Print / Export PDF",
+        saveBtn: "Save Data",
+        loadBtn: "Reload",
+        topTag: "Partnership Progress Hub",
+        mainTitle: "Cali x DiaB – Partnership Flow & Execution Tracker",
+        subTitle: "Track the 3 main collaboration workstreams: Bundle Package, Referral Online/Offline, and Corporate Package, with execution progress by owner, timeline, and KPI.",
+
+        metric1Label: "Total initiatives",
+        metric2Label: "In progress / Pilot",
+        metric3Label: "Launched / Done",
+        metric4Label: "Delayed items",
+
+        tabOverview: "Overview",
+        tabBundle: "Bundle Package",
+        tabReferral: "Referral Online / Offline",
+        tabCorporate: "Corporate Package",
+        tabExecution: "Execution Tracker",
+
+        overviewFlowTitle: "Strategic flow overview",
+        statusLegendTitle: "Status legend",
+        overviewNoteTitle: "Management notes",
+        overviewNotePlaceholder: "Overall notes, key decisions, blockers, and resolution directions...",
+
+        bundleCardTitle: "Bundle",
+        referralCardTitle: "Referral",
+        corpCardTitle: "Corporate",
+
+        bundleStep1: "Design package structure",
+        bundleStep2: "Finalize pricing and revenue split",
+        bundleStep3: "Train internal sales / PT teams",
+        bundleStep4: "Pilot at selected clubs",
+        bundleStep5: "Launch and optimize conversion",
+
+        refStep1: "Generate leads from club / app",
+        refStep2: "Track lead source",
+        refStep3: "DiaB consultation and close",
+        refStep4: "Reconciliation and payout",
+        refStep5: "Review conversion by channel",
+
+        corpStep1: "Identify target companies",
+        corpStep2: "Pitch partnership concept",
+        corpStep3: "Customize package and commercial terms",
+        corpStep4: "Sign agreement",
+        corpStep5: "Rollout and account management",
+
+        statusNotStarted: "Not started",
+        statusInProgress: "In progress",
+        statusPilot: "Pilot",
+        statusLaunched: "Launched",
+        statusDelayed: "Delayed",
+        statusDone: "Done",
+
+        bundleSectionTitle: "Bundle Package Flow",
+        bundleNameLabel: "Bundle name",
+        bundleNamePlaceholder: "E.g. Cali x DiaB Metabolic Reset",
+        bundleOwnerLabel: "Owner",
+        bundleOwnerPlaceholder: "E.g. Commercial / Marketing / Dean",
+        bundlePriceLabel: "Estimated selling price",
+        bundlePricePlaceholder: "E.g. 5,990,000 VND",
+        bundleSplitLabel: "Revenue split",
+        bundleSplitPlaceholder: "E.g. 60/40",
+        bundleFlowLabel: "Flow / workstream",
+        bundleContentLabel: "Package content",
+        bundleNextActionTitle: "Next actions",
+        bundleNextActionPlaceholder: "List the next actions needed to close the bundle...",
+        bundleKpiTitle: "Suggested KPIs",
+        bundleNoteTitle: "Notes",
+
+        referralSectionTitle: "Referral Online / Offline Flow",
+        refOfflineLabel: "Offline flow",
+        refOnlineLabel: "Online flow",
+        refCommissionLabel: "Commission rate (%)",
+        refBonusLabel: "Instant bonus",
+        refOwnerLabel: "Owner",
+        refOwnerPlaceholder: "E.g. Marketing / Club Ops / DiaB team",
+        refAttributionTitle: "Attribution / tracking logic",
+        refGoalTitle: "Key goals",
+        refNoteTitle: "Notes",
+
+        corpSectionTitle: "Corporate Package Flow",
+        corpTargetLabel: "Target corporate accounts",
+        corpFlowLabel: "Corporate flow",
+        corpPriceLabel: "Commercial structure",
+        corpPricePlaceholder: "E.g. bulk deal / employee subsidy / co-pay",
+        corpOwnerLabel: "Owner",
+        corpOwnerPlaceholder: "E.g. B2B Sales / Dean / Trinh",
+        corpKpiLabel: "Main KPI",
+        corpKpiPlaceholder: "E.g. 3 deals signed / quarter",
+        corpPackageLabel: "Package description",
+        corpNextActionTitle: "Next actions",
+        corpNextActionPlaceholder: "List the next actions required to move the corporate package...",
+        corpBenefitTitle: "Strategic value",
+        corpNoteTitle: "Notes",
+
+        executionTitle: "Execution Tracker",
+        colInitiative: "Initiative",
+        colCategory: "Category",
+        colStage: "Flow stage",
+        colOwner: "Owner",
+        colStatus: "Status",
+        colTimeline: "Timeline",
+        colKpi: "KPI / output",
+        colNote: "Note",
+        trackerGuidelineTitle: "Tracker guideline",
+
+        notePlaceholder: "Enter notes here...",
+
+        bundleKpis: [
+          "Number of bundles finalized",
+          "Conversion rate from consultation to purchase",
+          "ARPU / revenue per buyer",
+          "Attach rate for PT / services"
+        ],
+        refGoals: [
+          "Generate new leads for DiaB from the Cali community",
+          "Build clear attribution across online and offline channels",
+          "Increase conversion through club staff plus digital push",
+          "Create a simple and clear reconciliation / payout rule"
+        ],
+        corpBenefits: [
+          "Open B2B revenue beyond B2C",
+          "Increase partnership value at larger scale",
+          "Easier to scale with a strong case study",
+          "Bundle health + fitness into an employer benefit proposition"
+        ],
+
+        defaultBundleFlow: "1. Define target customer\n2. Build package structure\n3. Finalize pricing & revenue split\n4. Internal training\n5. Pilot at selected clubs\n6. Launch & review",
+        defaultBundleContent: "- Cali membership / access\n- DiaB monitoring or consultation service\n- Optional PT / nutrition / wellness orientation\n- Exclusive partner privileges",
+        defaultRefOffline: "1. Staff introduce at club\n2. Customer scans QR / fills lead form\n3. Lead sent to DiaB team\n4. Consultation & close\n5. Monthly reconciliation & payout",
+        defaultRefOnline: "1. Push via app / CRM / social / landing page\n2. Customer clicks and leaves lead\n3. Source attribution captured\n4. DiaB consults & closes\n5. Review conversion by campaign",
+        defaultRefAttribution: "Use separate QR / UTM / source code for each channel: club, app, CRM, social, landing page, partner event.",
+        defaultCorpTarget: "- Insurance companies\n- Banks / premium payroll companies\n- Employers with wellness agenda\n- Strategic partners with affluent customer base",
+        defaultCorpFlow: "1. Identify accounts\n2. Pitch concept\n3. Customize package\n4. Agree commercials\n5. Sign\n6. Rollout & account management",
+        defaultCorpPackage: "- Corporate fitness access\n- DiaB screening / monitoring / consultation\n- Preferred price for employees\n- Reporting or engagement dashboard if needed",
+        defaultTrackerGuideline: "Each initiative should have a clear owner, specific stage, committed timeline, measurable KPI, and weekly status update.",
+
+        defaultTrackerRows: [
+          { initiative: "Bundle Package v1", category: "Bundle", stage: "Pricing finalization", owner: "Commercial", status: "In progress", timeline: "Apr W1", kpi: "Price approved", note: "" },
+          { initiative: "Bundle pilot at 2 clubs", category: "Bundle", stage: "Pilot setup", owner: "Ops + Club", status: "Not started", timeline: "Apr W2", kpi: "2 clubs ready", note: "" },
+          { initiative: "Referral offline QR flow", category: "Referral", stage: "Flow design", owner: "Marketing", status: "Pilot", timeline: "Apr W1", kpi: "QR live in 3 clubs", note: "" },
+          { initiative: "Referral online landing page", category: "Referral", stage: "Build landing page", owner: "Digital", status: "In progress", timeline: "Apr W1", kpi: "Landing page ready", note: "" },
+          { initiative: "Corporate package SCB", category: "Corporate", stage: "Pitch", owner: "B2B Sales", status: "In progress", timeline: "Apr W2", kpi: "1 pitch done", note: "" },
+          { initiative: "Corporate package insurance partner", category: "Corporate", stage: "Target list", owner: "Dean", status: "Not started", timeline: "Apr W2", kpi: "5 accounts shortlisted", note: "" }
+        ]
+      }
+    };
+
+    let currentLang = "vi";
+    let currentTab = "overview";
+
+    const STORAGE_KEY = "DIAB_COLLAB_EXECUTION_V1";
+
+    const trackerStatusOptions = ["Not started", "In progress", "Pilot", "Launched", "Delayed", "Done"];
+
+    function statusClass(status) {
+      switch (status) {
+        case "Not started":
+        case "Chưa bắt đầu":
+          return "status-not-started";
+        case "In progress":
+        case "Đang triển khai":
+          return "status-in-progress";
+        case "Pilot":
+          return "status-pilot";
+        case "Launched":
+          return "status-launched";
+        case "Delayed":
+        case "Delay":
+          return "status-delayed";
+        case "Done":
+        case "Hoàn tất":
+          return "status-done";
+        default:
+          return "status-not-started";
+      }
+    }
+
+    function updateList(id, items) {
+      const list = document.getElementById(id);
+      if (!list) return;
+      list.innerHTML = items.map(item => `<li>• ${item}</li>`).join("");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabs = ["overview", "bundle", "referral", "corporate", "execution"];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const sec = document.getElementById(`section-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? "pb-4 font-semibold tab-active"
+            : "pb-4 font-semibold text-gray-500 hover:text-red-600";
+        }
+        if (sec) {
+          sec.classList.toggle("hidden", t !== tab);
+        }
+      });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      document.getElementById("btn-vi").classList.toggle("lang-btn-active", lang === "vi");
+      document.getElementById("btn-en").classList.toggle("lang-btn-active", lang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[lang][key]) el.innerText = i18n[lang][key];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (i18n[lang][key]) el.placeholder = i18n[lang][key];
+      });
+
+      updateList("bundle-kpi-list", i18n[lang].bundleKpis);
+      updateList("ref-goal-list", i18n[lang].refGoals);
+      updateList("corp-benefit-list", i18n[lang].corpBenefits);
+
+      applyDefaultsIfEmpty();
+      renderTracker();
+      updateMetrics();
+    }
+
+    function applyDefaultsIfEmpty() {
+      const defaults = [
+        ["bundle-flow", i18n[currentLang].defaultBundleFlow],
+        ["bundle-content", i18n[currentLang].defaultBundleContent],
+        ["ref-offline-flow", i18n[currentLang].defaultRefOffline],
+        ["ref-online-flow", i18n[currentLang].defaultRefOnline],
+        ["ref-attribution", i18n[currentLang].defaultRefAttribution],
+        ["corp-target", i18n[currentLang].defaultCorpTarget],
+        ["corp-flow", i18n[currentLang].defaultCorpFlow],
+        ["corp-package", i18n[currentLang].defaultCorpPackage],
+        ["tracker-guideline", i18n[currentLang].defaultTrackerGuideline]
+      ];
+
+      defaults.forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = value;
+      });
+    }
+
+    function defaultTrackerRows() {
+      return JSON.parse(JSON.stringify(i18n[currentLang].defaultTrackerRows));
+    }
+
+    function renderTracker(rowsData) {
+      const body = document.getElementById("tracker-body");
+      if (!body) return;
+
+      let rows = rowsData || getStoredTrackerRows() || defaultTrackerRows();
+
+      body.innerHTML = rows.map((row, index) => `
+        <tr class="align-top bg-white hover:bg-gray-50">
+          <td class="p-2 border"><input data-track="initiative" data-index="${index}" value="${escapeHtml(row.initiative || "")}" class="w-full p-2 border rounded-lg" /></td>
+          <td class="p-2 border"><input data-track="category" data-index="${index}" value="${escapeHtml(row.category || "")}" class="w-full p-2 border rounded-lg" /></td>
+          <td class="p-2 border"><input data-track="stage" data-index="${index}" value="${escapeHtml(row.stage || "")}" class="w-full p-2 border rounded-lg" /></td>
+          <td class="p-2 border"><input data-track="owner" data-index="${index}" value="${escapeHtml(row.owner || "")}" class="w-full p-2 border rounded-lg" /></td>
+          <td class="p-2 border">
+            <select data-track="status" data-index="${index}" class="w-full p-2 border rounded-lg ${statusClass(row.status)}">
+              ${trackerStatusOptions.map(opt => `<option value="${opt}" ${row.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+            </select>
+          </td>
+          <td class="p-2 border"><input data-track="timeline" data-index="${index}" value="${escapeHtml(row.timeline || "")}" class="w-full p-2 border rounded-lg" /></td>
+          <td class="p-2 border"><input data-track="kpi" data-index="${index}" value="${escapeHtml(row.kpi || "")}" class="w-full p-2 border rounded-lg" /></td>
+          <td class="p-2 border"><input data-track="note" data-index="${index}" value="${escapeHtml(row.note || "")}" class="w-full p-2 border rounded-lg" /></td>
+        </tr>
+      `).join("");
+
+      attachTrackerChangeEvents();
+    }
+
+    function attachTrackerChangeEvents() {
+      document.querySelectorAll("[data-track]").forEach(el => {
+        el.addEventListener("input", () => {
+          if (el.getAttribute("data-track") === "status") {
+            el.className = `w-full p-2 border rounded-lg ${statusClass(el.value)}`;
+          }
+          updateMetrics();
+        });
+        el.addEventListener("change", () => {
+          if (el.getAttribute("data-track") === "status") {
+            el.className = `w-full p-2 border rounded-lg ${statusClass(el.value)}`;
+          }
+          updateMetrics();
+        });
+      });
+    }
+
+    function collectTrackerRows() {
+      const body = document.getElementById("tracker-body");
+      if (!body) return [];
+
+      const rows = [];
+      const trList = body.querySelectorAll("tr");
+
+      trList.forEach((tr, rowIndex) => {
+        const row = {
+          initiative: "",
+          category: "",
+          stage: "",
+          owner: "",
+          status: "Not started",
+          timeline: "",
+          kpi: "",
+          note: ""
         };
 
-        let currentLang = 'vi';
+        tr.querySelectorAll("[data-track]").forEach(el => {
+          const key = el.getAttribute("data-track");
+          row[key] = el.value;
+        });
 
-        function setLanguage(lang) {
-            currentLang = lang;
-            
-            document.getElementById('btn-vi').classList.toggle('lang-btn-active', lang === 'vi');
-            document.getElementById('btn-en').classList.toggle('lang-btn-active', lang === 'en');
+        rows.push(row);
+      });
 
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if(i18n[lang][key]) el.innerText = i18n[lang][key];
-            });
+      return rows;
+    }
 
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-i18n-placeholder');
-                if(i18n[lang][key]) el.placeholder = i18n[lang][key];
-            });
+    function addTrackerRow() {
+      const rows = collectTrackerRows();
+      rows.push({
+        initiative: "",
+        category: "",
+        stage: "",
+        owner: "",
+        status: "Not started",
+        timeline: "",
+        kpi: "",
+        note: ""
+      });
+      renderTracker(rows);
+      updateMetrics();
+    }
 
-            updateList('goal-list', i18n[lang].goals);
-            updateList('benefit-list', i18n[lang].benefits);
+    function updateMetrics() {
+      const rows = collectTrackerRows();
+      let total = rows.length;
+      let progress = 0;
+      let done = 0;
+      let delay = 0;
 
-            // Chỉ fill default nếu chưa có giá trị
-            const refFlow = document.getElementById('ref-flow');
-            if (!refFlow.value) refFlow.value = i18n[lang].defaultRefFlow;
+      rows.forEach(r => {
+        const s = r.status;
+        if (s === "In progress" || s === "Pilot") progress++;
+        if (s === "Launched" || s === "Done") done++;
+        if (s === "Delayed") delay++;
+      });
 
-            const bundleContent = document.getElementById('bundle-content');
-            if (!bundleContent.value) bundleContent.value = i18n[lang].defaultBundleContent;
+      document.getElementById("metric-total").innerText = total;
+      document.getElementById("metric-progress").innerText = progress;
+      document.getElementById("metric-done").innerText = done;
+      document.getElementById("metric-delay").innerText = delay;
+    }
+
+    function getStoredTrackerRows() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        return data?.trackerRows || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveData() {
+      try {
+        const data = {
+          lang: currentLang,
+          tab: currentTab,
+          overviewNotes: getValue("overview-notes"),
+
+          bundle: {
+            name: getValue("bundle-name"),
+            owner: getValue("bundle-owner"),
+            price: getValue("bundle-price"),
+            split: getValue("bundle-split"),
+            flow: getValue("bundle-flow"),
+            content: getValue("bundle-content"),
+            nextAction: getValue("bundle-next-action"),
+            notes: getValue("bundle-notes")
+          },
+
+          referral: {
+            offline: getValue("ref-offline-flow"),
+            online: getValue("ref-online-flow"),
+            commission: getValue("ref-commission"),
+            bonus: getValue("ref-bonus"),
+            owner: getValue("ref-owner"),
+            attribution: getValue("ref-attribution"),
+            notes: getValue("ref-notes")
+          },
+
+          corporate: {
+            target: getValue("corp-target"),
+            flow: getValue("corp-flow"),
+            price: getValue("corp-price"),
+            owner: getValue("corp-owner"),
+            kpi: getValue("corp-kpi"),
+            pack: getValue("corp-package"),
+            nextAction: getValue("corp-next-action"),
+            notes: getValue("corp-notes")
+          },
+
+          trackerGuideline: getValue("tracker-guideline"),
+          trackerRows: collectTrackerRows()
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        showToast(currentLang === "vi" ? "Đã lưu dữ liệu thành công." : "Data saved successfully.");
+      } catch (e) {
+        console.error("Save error:", e);
+        showToast(currentLang === "vi" ? "Có lỗi khi lưu dữ liệu." : "Error while saving data.");
+      }
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+
+      if (!raw) {
+        setLanguage("vi");
+        switchTab("overview");
+        renderTracker(defaultTrackerRows());
+        updateMetrics();
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+
+        currentLang = data.lang || "vi";
+        setLanguage(currentLang);
+
+        setValue("overview-notes", data.overviewNotes);
+
+        if (data.bundle) {
+          setValue("bundle-name", data.bundle.name);
+          setValue("bundle-owner", data.bundle.owner);
+          setValue("bundle-price", data.bundle.price);
+          setValue("bundle-split", data.bundle.split);
+          setValue("bundle-flow", data.bundle.flow);
+          setValue("bundle-content", data.bundle.content);
+          setValue("bundle-next-action", data.bundle.nextAction);
+          setValue("bundle-notes", data.bundle.notes);
         }
 
-        function updateList(id, items) {
-            const list = document.getElementById(id);
-            if(list) {
-                list.innerHTML = items.map(item => `<li>• ${item}</li>`).join('');
-            }
+        if (data.referral) {
+          setValue("ref-offline-flow", data.referral.offline);
+          setValue("ref-online-flow", data.referral.online);
+          setValue("ref-commission", data.referral.commission);
+          setValue("ref-bonus", data.referral.bonus);
+          setValue("ref-owner", data.referral.owner);
+          setValue("ref-attribution", data.referral.attribution);
+          setValue("ref-notes", data.referral.notes);
         }
 
-        function switchTab(tab) {
-            const isRef = tab === 'referral';
-            const tabRef = document.getElementById('tab-referral');
-            const tabBun = document.getElementById('tab-bundle');
-            const secRef = document.getElementById('section-referral');
-            const secBun = document.getElementById('section-bundle');
-
-            if(tabRef) tabRef.className = isRef ? 'pb-4 font-semibold tab-active' : 'pb-4 font-semibold text-gray-500 hover:text-blue-600';
-            if(tabBun) tabBun.className = !isRef ? 'pb-4 font-semibold tab-active' : 'pb-4 font-semibold text-gray-500 hover:text-blue-600';
-            if(secRef) secRef.classList.toggle('hidden', !isRef);
-            if(secBun) secBun.classList.toggle('hidden', isRef);
+        if (data.corporate) {
+          setValue("corp-target", data.corporate.target);
+          setValue("corp-flow", data.corporate.flow);
+          setValue("corp-price", data.corporate.price);
+          setValue("corp-owner", data.corporate.owner);
+          setValue("corp-kpi", data.corporate.kpi);
+          setValue("corp-package", data.corporate.pack);
+          setValue("corp-next-action", data.corporate.nextAction);
+          setValue("corp-notes", data.corporate.notes);
         }
 
-        const STORAGE_KEY = 'DIAB_COLLAB_DRAFT_V3';
+        setValue("tracker-guideline", data.trackerGuideline);
+        renderTracker(data.trackerRows && data.trackerRows.length ? data.trackerRows : defaultTrackerRows());
 
-        function saveData() {
-            try {
-                const data = {
-                    lang: currentLang,
-                    referral: {
-                        flow: document.getElementById('ref-flow').value,
-                        commission: document.getElementById('ref-com').value,
-                        bonus: document.getElementById('ref-bonus').value,
-                        notes: document.getElementById('ref-notes').value
-                    },
-                    bundle: {
-                        name: document.getElementById('bundle-name').value,
-                        content: document.getElementById('bundle-content').value,
-                        price: document.getElementById('bundle-price').value,
-                        split: document.getElementById('bundle-split').value,
-                        notes: document.getElementById('bundle-notes').value
-                    }
-                };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-                showToast(i18n[currentLang].toastSaved);
-            } catch (e) {
-                console.error("Save error", e);
-            }
-        }
+        switchTab(data.tab || "overview");
+        updateMetrics();
 
-        function loadData() {
-            const rawData = localStorage.getItem(STORAGE_KEY);
-            if (!rawData) {
-                setLanguage('vi');
-                return;
-            }
+        showToast(currentLang === "vi" ? "Đã tải dữ liệu thành công." : "Data loaded successfully.");
+      } catch (e) {
+        console.error("Load error:", e);
+        setLanguage("vi");
+        switchTab("overview");
+        renderTracker(defaultTrackerRows());
+        updateMetrics();
+      }
+    }
 
-            try {
-                const data = JSON.parse(rawData);
-                if (data.lang) currentLang = data.lang;
-                setLanguage(currentLang);
+    function getValue(id) {
+      const el = document.getElementById(id);
+      return el ? el.value : "";
+    }
 
-                if (data.referral) {
-                    document.getElementById('ref-flow').value = data.referral.flow || "";
-                    document.getElementById('ref-com').value = data.referral.commission || "";
-                    document.getElementById('ref-bonus').value = data.referral.bonus || "";
-                    document.getElementById('ref-notes').value = data.referral.notes || "";
-                }
+    function setValue(id, value) {
+      const el = document.getElementById(id);
+      if (el && typeof value !== "undefined" && value !== null) el.value = value;
+    }
 
-                if (data.bundle) {
-                    document.getElementById('bundle-name').value = data.bundle.name || "";
-                    document.getElementById('bundle-content').value = data.bundle.content || "";
-                    document.getElementById('bundle-price').value = data.bundle.price || "";
-                    document.getElementById('bundle-split').value = data.bundle.split || "";
-                    document.getElementById('bundle-notes').value = data.bundle.notes || "";
-                }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.innerText = message;
+      toast.style.opacity = "1";
+      setTimeout(() => {
+        toast.style.opacity = "0";
+      }, 2600);
+    }
 
-                showToast(i18n[currentLang].toastLoaded);
-            } catch (e) {
-                console.error("Load error", e);
-                setLanguage('vi');
-            }
-        }
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
 
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            if(toast) {
-                toast.innerText = message;
-                toast.style.opacity = '1';
-                setTimeout(() => { toast.style.opacity = '0'; }, 3000);
-            }
-        }
+    window.onload = function () {
+      loadData();
+      updateMetrics();
+    };
+  </script>
 
-        window.onload = loadData;
-    </script>
+  <!-- Add row floating button -->
+  <button
+    class="fixed bottom-8 left-8 no-print bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-full shadow-xl font-semibold"
+    onclick="addTrackerRow()"
+    title="Add tracker row"
+  >
+    + Row
+  </button>
 </body>
 </html>
